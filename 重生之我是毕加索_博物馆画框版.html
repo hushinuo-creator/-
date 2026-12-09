@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>重生之我是毕加索 · Cubism Roll-a-Portrait</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #f4ecd8;
+      --desk-bg: #efe4c8;
+      --ink-black: #1a1a1a;
+      --cubism-blue: #1d4e89;
+      --cubism-ochre: #d96b27;
+      --cubism-yellow: #e9b44c;
+      --cubism-red: #c83e37;
+      --cubism-olive: #5b7553;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--desk-bg);
+      color: var(--ink-black);
+      /* 毕加索立体主义亚麻画布与不对称几何色块肌理 */
+      background-image:
+        linear-gradient(125deg, rgba(29, 78, 137, 0.08) 0%, rgba(29, 78, 137, 0.08) 18%, transparent 18.2%),
+        linear-gradient(235deg, rgba(217, 107, 39, 0.08) 0%, rgba(217, 107, 39, 0.08) 15%, transparent 15.2%),
+        linear-gradient(35deg, rgba(233, 180, 76, 0.11) 0%, rgba(233, 180, 76, 0.11) 14%, transparent 14.2%),
+        repeating-linear-gradient(0deg, rgba(26, 26, 26, 0.025) 0px, rgba(26, 26, 26, 0.025) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(26, 26, 26, 0.025) 0px, rgba(26, 26, 26, 0.025) 1px, transparent 1px, transparent 4px);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-brush {
+      font-family: 'Ma Shan Zheng', cursive, serif;
+    }
+
+    .font-fun {
+      font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+    }
+
+    /* 立体主义版画风格卡片与错位几何投影 */
+    .sketch-box {
+      background: #f9f3e3;
+      border: 3px solid #1a1a1a;
+      box-shadow: 5px 5px 0px #1d4e89, 8px 8px 0px #1a1a1a;
+      border-radius: 10px 22px 12px 20px;
+      position: relative;
+    }
+
+    .sketch-btn {
+      border: 2.5px solid #1a1a1a;
+      box-shadow: 3px 3px 0px #1a1a1a;
+      border-radius: 8px 14px 10px 12px;
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .sketch-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #c83e37;
+    }
+
+    .sketch-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #1a1a1a;
+    }
+
+    .sketch-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* 毕加索亚麻画布速写本 */
+    .sketch-paper {
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(148deg, rgba(29, 78, 137, 0.05) 0%, rgba(29, 78, 137, 0.05) 22%, transparent 22.3%),
+        linear-gradient(212deg, rgba(233, 180, 76, 0.07) 0%, rgba(233, 180, 76, 0.07) 24%, transparent 24.3%),
+        radial-gradient(circle at 86% 18%, rgba(200, 62, 55, 0.05) 0 70px, transparent 71px),
+        repeating-linear-gradient(0deg, rgba(26, 26, 26, 0.022) 0px, rgba(26, 26, 26, 0.022) 1px, transparent 1px, transparent 5px),
+        repeating-linear-gradient(90deg, rgba(26, 26, 26, 0.022) 0px, rgba(26, 26, 26, 0.022) 1px, transparent 1px, transparent 5px);
+      box-shadow: 6px 6px 0px #d96b27, 10px 10px 0px #1a1a1a, 0 16px 36px rgba(26, 26, 26, 0.14);
+      border: 3px solid #1a1a1a;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      touch-action: none;
+    }
+
+    /* 当用户正从上方槽位拖入五官悬停在画布上方时的发光高亮 */
+    .sketch-paper.drop-target-active {
+      border-color: #c83e37;
+      box-shadow: 0 0 0 4px rgba(200, 62, 55, 0.26), 6px 6px 0px #1d4e89, 10px 10px 0px #c83e37;
+      background-color: #fbf5e6;
+    }
+
+    /* 立体骰子持续高速翻转跳动动画（2.5秒抽签期间） */
+    @keyframes diceSpinBounce {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); }
+      20%  { transform: translateY(-6px) rotate(-22deg) scale(1.14); }
+      40%  { transform: translateY(2px) rotate(18deg) scale(0.96); }
+      60%  { transform: translateY(-5px) rotate(-14deg) scale(1.1); }
+      80%  { transform: translateY(1px) rotate(12deg) scale(1.02); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .dice-rolling-loop {
+      animation: diceSpinBounce 0.34s infinite ease-in-out;
+    }
+
+    /* 槽位五官老虎机切换时的弹跳感 */
+    @keyframes slotShufflePop {
+      0%   { transform: scale(0.86) rotate(-4deg); opacity: 0.7; }
+      50%  { transform: scale(1.08) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .slot-shuffling-pop {
+      animation: slotShufflePop 0.14s ease-out;
+    }
+
+    /* 定格瞬间的盖章弹跳反馈 */
+    @keyframes slotLockIn {
+      0%   { transform: scale(1.26); }
+      60%  { transform: scale(0.94); }
+      100% { transform: scale(1); }
+    }
+
+    .slot-locked-in {
+      animation: slotLockIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 槽位可拖拽区样式 */
+    .slot-draggable-area {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .slot-draggable-area:active {
+      cursor: grabbing;
+    }
+
+    /* 画布内自由拼贴元素 */
+    .collage-item {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      transform-origin: center center;
+    }
+    .collage-item:active {
+      cursor: grabbing;
+    }
+    .collage-item.selected .selection-ring {
+      opacity: 1;
+    }
+    .selection-ring {
+      opacity: 0;
+      pointer-events: none;
+      border: 2.5px dashed #c83e37;
+      border-radius: 10px 18px 12px 16px;
+      background: rgba(233, 180, 76, 0.16);
+      transition: opacity 0.15s ease;
+    }
+
+    /* 红色印章标签 */
+    .red-stamp {
+      color: #f9f3e3;
+      background-color: #c83e37;
+      border: 2px solid #1a1a1a;
+      box-shadow: 2px 2px 0px #1a1a1a;
+      border-radius: 4px 10px 4px 10px;
+      transform: rotate(-3deg);
+      font-weight: 800;
+    }
+
+    /* 对照表高亮 */
+    .ref-cell {
+      transition: background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .ref-cell:hover {
+      background-color: #f4e3b8;
+    }
+    .ref-cell-active {
+      background-color: #e9b44c !important;
+      box-shadow: inset 0 0 0 2.5px #1a1a1a;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b9ab8e;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-8">
+
+  <!-- 1. 顶部艺术工作室标题栏 -->
+  <header class="w-full max-w-[1320px] mx-auto px-4 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <!-- 立体主义几何双色徽章 -->
+      <div class="relative w-12 h-12 bg-[#1d4e89] border-[2.5px] border-[#1a1a1a] rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md shadow-[3px_3px_0px_#c83e37,5px_5px_0px_#1a1a1a] flex items-center justify-center text-2xl select-none overflow-hidden">
+        <span class="absolute -bottom-2 -right-2 w-7 h-7 bg-[#e9b44c] rotate-45 border-t-2 border-[#1a1a1a]"></span>
+        <span class="relative z-10">🎨</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="font-brush text-3xl sm:text-4xl tracking-wider text-[#1a1a1a] leading-none drop-shadow-[1.5px_1.5px_0px_#e9b44c]">
+            重生之我是毕加索
+          </h1>
+          <span class="red-stamp text-[11px] px-2 py-0.5 tracking-widest select-none">
+            立体主义拼贴社
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-700 mt-1 font-medium">
+          先在上方掷出随机五官（2.5秒老虎机开奖），再将定格的五官拖入下方空白速写本自由解构拼贴
+        </p>
+      </div>
+    </div>
+
+    <!-- 右侧功能按钮组 -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="toggleReferenceDrawer()" class="sketch-btn bg-[#f9f3e3] hover:bg-[#f4e3b8] px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+        <span>📋</span>
+        <span>原图 4×6 骰子对照表</span>
+      </button>
+      <button onclick="clearSketchbook()" class="sketch-btn bg-[#f9f3e3] hover:bg-rose-100 text-[#c83e37] px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+        <span>🧹</span>
+        <span>清空速写本</span>
+      </button>
+      <button onclick="exportPoster()" class="sketch-btn bg-[#1d4e89] hover:bg-[#163d6b] text-[#f9f3e3] px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+        <span>🖼️</span>
+        <span>导出高清 PNG 海报</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主工作台容器（上下分栏结构） -->
+  <main class="flex-1 w-full max-w-[1320px] mx-auto px-4 flex flex-col gap-5">
+
+    <!-- ======================================================================
+         上半部分：分步掷骰子抽签槽位区（5个独立抽取卡片，手机端紧凑网格适配）
+         ====================================================================== -->
+    <section class="sketch-box p-3 sm:p-5 bg-[#f9f3e3] overflow-hidden">
+      <!-- 立体主义角落几何色块装饰（不遮挡交互） -->
+      <div class="pointer-events-none absolute -top-6 -right-6 w-20 h-20 bg-[#e9b44c]/35 rotate-12 border-2 border-[#1a1a1a]/15"></div>
+      <div class="pointer-events-none absolute -bottom-7 -left-5 w-16 h-16 rounded-full bg-[#1d4e89]/15"></div>
+
+      <!-- 抽签区顶部控制栏 -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5 mb-3 pb-2.5 border-b-2 border-dashed border-[#1a1a1a]/30">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-tl-lg rounded-br-lg bg-[#c83e37] border-2 border-[#1a1a1a] text-[#f9f3e3] text-xs font-extrabold flex items-center justify-center shadow-[2px_2px_0px_#1a1a1a]">1</span>
+          <div>
+            <h2 class="font-extrabold text-sm sm:text-lg text-[#1a1a1a] leading-tight">
+              分步掷骰子抽签槽位
+            </h2>
+            <p class="text-[11px] sm:text-xs text-stone-600">
+              抽取后按住五官直接向下拖入速写本（支持手机单指拖入）
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="rollAllBtn" onclick="rollAllSlots()" class="sketch-btn bg-[#e9b44c] hover:bg-[#df9f28] text-[#1a1a1a] px-3 sm:px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+            <span class="text-sm sm:text-base">🎰</span>
+            <span>全部掷骰子 (2.5秒开奖)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5个独立五官抽取槽位网格：手机端 3 列紧凑排列确保与下方画布同屏可见 -->
+      <div id="slotsGrid" class="relative z-10 grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3.5">
+        <!-- JS 动态渲染 5 个槽位卡片：脸型、左眼、右眼、鼻子、嘴巴 -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         中部与下部：唯一的“我的自画像速写本”板块 + 正下方集成操作工具栏
+         ====================================================================== -->
+    <section class="flex flex-col gap-3">
+      
+      <!-- 素描纸速写本主画布舞台 -->
+      <div class="w-full flex justify-center">
+        <div id="artStage" class="sketch-paper relative w-full min-h-[420px] sm:min-h-[520px] lg:min-h-[560px] rounded-tl-xl rounded-br-xl rounded-tr-3xl rounded-bl-3xl overflow-hidden select-none">
+          
+          <!-- 左上角立体主义画廊签条装饰 -->
+          <div class="absolute top-3 left-3 pointer-events-none z-10 flex items-center gap-2">
+            <span class="font-brush text-lg sm:text-xl text-[#f9f3e3] bg-[#1d4e89] px-3 py-0.5 rounded-tl-md rounded-br-md border-2 border-[#1a1a1a] shadow-[3px_3px_0px_#e9b44c]">
+              我的自画像速写本
+            </span>
+          </div>
+
+          <!-- 右上角实时骰子档案小标签 -->
+          <div id="stageDiceSummary" class="absolute top-3 right-3 pointer-events-none z-10 bg-[#f9f3e3]/95 border-2 border-[#1a1a1a] rounded-md px-2 py-1 text-[10px] sm:text-[11px] font-bold shadow-[2px_2px_0px_#c83e37]">
+            抽签记录：脸- | 左眼- | 右眼- | 鼻- | 嘴-
+          </div>
+
+          <!-- 初始空白画布的淡雅虚线引导提示 -->
+          <div id="emptyCanvasHint" class="absolute inset-0 flex items-center justify-center p-5 pointer-events-none z-10 transition-opacity duration-200">
+            <div class="w-full max-w-md border-2 border-dashed border-[#1a1a1a]/45 rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md p-5 sm:p-8 text-center bg-[#f9f3e3]/75 backdrop-blur-[1px] shadow-[4px_4px_0px_rgba(29,78,137,0.18)]">
+              <div class="text-3xl sm:text-4xl mb-2 opacity-85">🎨 ✂️</div>
+              <p class="font-fun text-base sm:text-xl text-[#1a1a1a] leading-relaxed">
+                请先在上方掷骰子，<br/>然后将摇出的五官拖拽到这里自由拼贴
+              </p>
+              <p class="text-[11px] sm:text-xs text-stone-600 mt-2">
+                手机端支持单指拖拽移动、双指捏合缩放与双指旋转五官
+              </p>
+            </div>
+          </div>
+
+          <!-- 五官 SVG 自由拼贴图层容器 -->
+          <div id="collageLayer" class="absolute inset-0 w-full h-full"></div>
+
+          <!-- 涂鸦手绘 Canvas 覆盖层 -->
+          <canvas id="doodleCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+          <!-- 底部操作提示条 -->
+          <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none z-10 bg-[#f9f3e3]/90 border border-[#1a1a1a]/40 rounded-full px-3 py-1 text-[10px] sm:text-[11px] text-stone-700 whitespace-nowrap">
+            单指拖放位置 · 双指捏合缩放/旋转 · 下方切换画笔涂鸦
+          </div>
+        </div>
+      </div>
+
+      <!-- 紧贴“我的自画像速写本”板块正下方的集成操作栏（拼贴移动 + 选中微调 + 手绘涂鸦画笔） -->
+      <div class="sketch-box p-3 sm:p-3.5 bg-[#f9f3e3] flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- 左侧：核心模式切换（拼贴移动 vs 手绘涂鸦画笔） -->
+          <div class="flex items-center gap-1.5 bg-[#efe4c8] p-1 rounded-xl border-2 border-[#1a1a1a]">
+            <button id="modeMoveBtn" onclick="setCanvasMode('move')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-[#1a1a1a] text-[#f9f3e3] transition flex items-center gap-1">
+              <span>✋</span>
+              <span>拼贴移动</span>
+            </button>
+            <button id="modeDrawBtn" onclick="setCanvasMode('draw')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-[#1a1a1a] hover:bg-[#e9b44c]/40 transition flex items-center gap-1">
+              <span>✏️</span>
+              <span>手绘涂鸦画笔</span>
+            </button>
+          </div>
+
+          <!-- 右侧：当前选中五官提示标签 -->
+          <span id="selectedPartLabel" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#efe4c8] text-stone-700 border border-[#1a1a1a]/30">
+            点击或双指捏合画布中的五官可微调
+          </span>
+        </div>
+
+        <!-- 拼贴模式下的五官微调按钮栏 -->
+        <div id="selectedActionBtns" class="flex items-center gap-1.5 flex-wrap opacity-45 pointer-events-none transition-opacity pt-1.5 border-t-2 border-dashed border-[#1a1a1a]/20">
+          <button onclick="transformSelected('scale', 0.14)" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="放大">🔍+ 放大</button>
+          <button onclick="transformSelected('scale', -0.14)" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="缩小">🔍- 缩小</button>
+          <button onclick="transformSelected('rotate', -12)" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="向左旋转">↺ 左旋</button>
+          <button onclick="transformSelected('rotate', 12)" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="向右旋转">↻ 右旋</button>
+          <button onclick="transformSelected('flipX')" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="水平镜像翻转">⇄ 镜像</button>
+          <button onclick="changeLayerOrder(1)" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="图层上移">⬆ 置顶</button>
+          <button onclick="changeLayerOrder(-1)" class="sketch-btn bg-white px-2.5 py-1.5 text-xs font-bold" title="图层下移">⬇ 置底</button>
+          <button onclick="duplicateSelectedPart()" class="sketch-btn bg-[#e9b44c]/35 px-2.5 py-1.5 text-xs font-bold" title="复制一个">📑 复制</button>
+          <button onclick="deleteSelectedPart()" class="sketch-btn bg-rose-100 text-[#c83e37] px-2.5 py-1.5 text-xs font-bold" title="删除">✕ 删除</button>
+        </div>
+
+        <!-- 手绘涂鸦画笔控制栏（切换至画笔模式时显示在正下方，配备毕加索油画经典色板） -->
+        <div id="drawControls" class="hidden flex items-center justify-between gap-2 flex-wrap bg-[#efe4c8] px-3 py-2 rounded-xl border-2 border-[#1a1a1a]">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-[#1a1a1a]">毕加索油画色：</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setBrushTool('pen', '#1a1a1a')" data-brush-color="#1a1a1a" class="brush-color-btn w-6 h-6 rounded-full bg-[#1a1a1a] border border-[#1a1a1a] ring-2 ring-offset-1 ring-[#1a1a1a]" title="浓郁炭黑"></button>
+              <button onclick="setBrushTool('pen', '#1d4e89')" data-brush-color="#1d4e89" class="brush-color-btn w-6 h-6 rounded-full bg-[#1d4e89] border border-[#1a1a1a]" title="蓝色时期·普鲁士蓝"></button>
+              <button onclick="setBrushTool('pen', '#d96b27')" data-brush-color="#d96b27" class="brush-color-btn w-6 h-6 rounded-full bg-[#d96b27] border border-[#1a1a1a]" title="玫瑰时期·赭石橙"></button>
+              <button onclick="setBrushTool('pen', '#c83e37')" data-brush-color="#c83e37" class="brush-color-btn w-6 h-6 rounded-full bg-[#c83e37] border border-[#1a1a1a]" title="赤陶朱砂红"></button>
+              <button onclick="setBrushTool('pen', '#e9b44c')" data-brush-color="#e9b44c" class="brush-color-btn w-6 h-6 rounded-full bg-[#e9b44c] border border-[#1a1a1a]" title="立体主义·镉黄"></button>
+              <button onclick="setBrushTool('pen', '#5b7553')" data-brush-color="#5b7553" class="brush-color-btn w-6 h-6 rounded-full bg-[#5b7553] border border-[#1a1a1a]" title="橄榄绿"></button>
+            </div>
+            <span class="text-stone-400">|</span>
+            <span class="text-xs font-extrabold text-[#1a1a1a]">粗细：</span>
+            <div class="flex items-center gap-1">
+              <button onclick="setBrushSize(2.5)" data-brush-size="2.5" class="brush-size-btn px-2 py-0.5 rounded text-xs font-bold bg-white border border-[#1a1a1a]">细</button>
+              <button onclick="setBrushSize(5)" data-brush-size="5" class="brush-size-btn px-2 py-0.5 rounded text-xs font-bold bg-[#1a1a1a] text-white">中</button>
+              <button onclick="setBrushSize(9)" data-brush-size="9" class="brush-size-btn px-2 py-0.5 rounded text-xs font-bold bg-white border border-[#1a1a1a]">粗</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="eraserBtn" onclick="setBrushTool('eraser')" class="sketch-btn bg-white px-2.5 py-1 text-xs font-bold">🧼 橡皮擦</button>
+            <button onclick="undoLastStroke()" class="sketch-btn bg-white px-2.5 py-1 text-xs font-bold">↩ 撤销一笔</button>
+            <button onclick="clearStrokes()" class="sketch-btn bg-white px-2.5 py-1 text-xs font-bold text-[#c83e37]">清空笔画</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 拖拽从上方槽位拖出时的跟随幽灵浮层 -->
+  <div id="dragGhost" class="fixed top-0 left-0 pointer-events-none z-50 hidden -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_10px_18px_rgba(26,26,26,0.32)]">
+    <div id="dragGhostInner" class="w-28 h-28 flex items-center justify-center scale-110 transition-transform"></div>
+  </div>
+
+  <!-- 原图 4×6 骰子对照表抽屉弹窗 -->
+  <div id="referenceDrawer" class="fixed inset-0 bg-black/55 z-50 hidden items-center justify-center p-3 sm:p-5 backdrop-blur-xs">
+    <div class="sketch-box w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-[#f4ecd8]">
+      <div class="p-3.5 border-b-2 border-[#1a1a1a] flex items-center justify-between bg-[#f9f3e3]">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
+            <span>📋</span>
+            <span>重生之我是毕加索 · 原图 4×6 骰子对照表</span>
+          </h3>
+          <p class="text-xs text-stone-600">点击表中任意手绘五官格子，也可直接添加到下方速写本中</p>
+        </div>
+        <button onclick="toggleReferenceDrawer()" class="sketch-btn bg-rose-100 hover:bg-rose-200 text-[#c83e37] px-3 py-1.5 text-xs font-bold">
+          关闭 ✕
+        </button>
+      </div>
+      <div class="overflow-y-auto p-3">
+        <table class="w-full border-collapse text-center border-2 border-[#1a1a1a] bg-[#f9f3e3]">
+          <thead>
+            <tr class="border-b-2 border-[#1a1a1a] bg-[#efe4c8] text-xs sm:text-sm font-extrabold">
+              <th class="py-2.5 border-r-2 border-[#1a1a1a] w-16">骰子点数</th>
+              <th class="py-2.5 border-r border-[#1a1a1a]">1<sup>st</sup> roll · 脸型</th>
+              <th class="py-2.5 border-r border-[#1a1a1a]">2<sup>nd</sup> roll · 眼睛</th>
+              <th class="py-2.5 border-r border-[#1a1a1a]">3<sup>rd</sup> roll · 鼻子</th>
+              <th class="py-2.5">4<sup>th</sup> roll · 嘴巴</th>
+            </tr>
+          </thead>
+          <tbody id="referenceTableBody" class="divide-y divide-[#1a1a1a]/35">
+            <!-- JS 动态填充 1-6 行 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#1a1a1a] text-[#f9f3e3] border-2 border-[#e9b44c] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    提示信息
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 原图 24 个手绘五官 100% 精准矢量 SVG 库（严格对照图片1.jpg 4轮×6点数）
+     * ============================================================================
+     */
+    const SVG_PARTS = {
+      // 1st roll: 脸型（1~6点）
+      face: {
+        1: {
+          name: '五边形盾牌脸',
+          viewBox: '0 0 160 200',
+          svg: `<path d="M32,18 L128,16 L130,124 L80,184 L30,124 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        },
+        2: {
+          name: '斜向椭圆豆子脸',
+          viewBox: '0 0 160 200',
+          svg: `<path d="M98,18 C134,20 144,68 128,122 C112,172 68,188 42,176 C16,164 22,112 44,68 C62,32 76,17 98,18 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        },
+        3: {
+          name: '左耳小凸起长豆荚脸',
+          viewBox: '0 0 160 200',
+          svg: `<path d="M84,18 C116,18 128,54 122,106 C116,158 106,184 82,184 C60,184 56,154 62,126 C64,116 56,112 36,112 C46,98 48,88 42,72 C36,48 54,18 84,18 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        },
+        4: {
+          name: '圆润鹅蛋椭圆脸',
+          viewBox: '0 0 160 200',
+          svg: `<path d="M80,18 C122,18 140,56 136,108 C132,158 108,184 80,184 C52,184 28,156 24,106 C20,54 40,18 80,18 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        },
+        5: {
+          name: '上宽下窄葫芦梨形脸',
+          viewBox: '0 0 160 200',
+          svg: `<path d="M80,18 C118,18 136,44 130,74 C126,94 114,104 116,126 C118,158 104,184 80,184 C56,184 44,158 46,126 C48,104 34,94 30,74 C24,44 42,18 80,18 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        },
+        6: {
+          name: '左上内凹月牙椭圆脸',
+          viewBox: '0 0 160 200',
+          svg: `<path d="M74,20 C112,18 136,52 134,104 C132,154 106,184 78,184 C54,184 36,154 28,122 C22,98 34,82 44,64 C52,48 38,34 48,26 C56,20 64,20 74,20 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        }
+      },
+
+      // 2nd roll: 眼睛（1~6点）
+      eye: {
+        1: {
+          name: '左侧放射睫毛圆睁惊奇眼',
+          viewBox: '0 0 120 90',
+          svg: `
+            <path d="M36,45 C52,24 84,24 104,45 C84,66 52,66 36,45 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M54,24 C66,10 92,12 102,42" fill="none" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <path d="M54,66 C66,80 92,78 102,48" fill="none" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="62" cy="45" rx="13" ry="17" fill="#ffffff" stroke="#1a1917" stroke-width="4.5"/>
+            <circle cx="61" cy="45" r="5.5" fill="#1a1917"/>
+            <line x1="44" y1="30" x2="26" y2="18" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="38" y1="38" x2="18" y2="33" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="36" y1="48" x2="15" y2="50" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="40" y1="57" x2="21" y2="67" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="48" y1="64" x2="33" y2="78" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+          `
+        },
+        2: {
+          name: '双层眼皮高光黑瞳杏仁眼',
+          viewBox: '0 0 120 90',
+          svg: `
+            <path d="M12,46 C34,14 86,14 108,46 C86,78 34,78 12,46 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M22,46 C40,22 80,22 98,46 C80,70 40,70 22,46 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="60" cy="46" r="16" fill="#1a1917"/>
+            <circle cx="60" cy="46" r="5" fill="#ffffff"/>
+          `
+        },
+        3: {
+          name: '上排放射长睫毛大瞳眼',
+          viewBox: '0 0 120 90',
+          svg: `
+            <path d="M16,46 C38,24 80,24 102,46 C80,66 38,66 16,46 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="60" cy="46" r="14" fill="#1a1917"/>
+            <circle cx="26" cy="54" r="3.5" fill="#1a1917"/>
+            <line x1="58" y1="28" x2="62" y2="12" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="68" y1="29" x2="75" y2="13" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="78" y1="32" x2="88" y2="17" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="87" y1="36" x2="99" y2="23" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="95" y1="42" x2="108" y2="33" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <line x1="98" y1="50" x2="108" y2="52" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+          `
+        },
+        4: {
+          name: '浓密下睫毛闭合睡眼',
+          viewBox: '0 0 120 90',
+          svg: `
+            <path d="M18,44 C46,50 76,38 98,20 C84,48 52,62 18,44 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M28,49 L24,66" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M42,52 L40,72" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M56,51 L58,72" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M70,46 L76,66" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M82,38 L92,55" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+          `
+        },
+        5: {
+          name: '上下放射睫毛竖瞳眼',
+          viewBox: '0 0 120 90',
+          svg: `
+            <path d="M22,45 C42,24 78,24 98,45 C78,66 42,66 22,45 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.5" stroke-linejoin="round"/>
+            <ellipse cx="60" cy="45" rx="14" ry="17" fill="#ffffff" stroke="#1a1917" stroke-width="4.5"/>
+            <ellipse cx="60" cy="45" rx="4.5" ry="9" fill="#1a1917"/>
+            <line x1="44" y1="30" x2="36" y2="17" stroke="#1a1917" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="60" y1="26" x2="60" y2="12" stroke="#1a1917" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="76" y1="30" x2="84" y2="17" stroke="#1a1917" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="44" y1="60" x2="36" y2="73" stroke="#1a1917" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="60" y1="64" x2="60" y2="78" stroke="#1a1917" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="76" y1="60" x2="84" y2="73" stroke="#1a1917" stroke-width="3.8" stroke-linecap="round"/>
+          `
+        },
+        6: {
+          name: '几何三角侧视抽象眼',
+          viewBox: '0 0 120 90',
+          svg: `
+            <path d="M36,20 C56,28 76,36 92,46 C76,58 56,66 36,72" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40,24 C50,38 50,54 40,68" fill="none" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M56,31 C68,40 68,52 56,61" fill="none" stroke="#1a1917" stroke-width="4" stroke-linecap="round"/>
+            <path d="M36,20 L26,15" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+          `
+        }
+      },
+
+      // 3rd roll: 鼻子（1~6点）
+      nose: {
+        1: {
+          name: '斜向左下折线双点鼻',
+          viewBox: '0 0 90 120',
+          svg: `
+            <path d="M58,14 L34,82 L64,90" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="42" cy="99" r="3.5" fill="#1a1917"/>
+            <circle cx="55" cy="102" r="3.5" fill="#1a1917"/>
+          `
+        },
+        2: {
+          name: '长鼻梁右勾漩涡流线鼻',
+          viewBox: '0 0 90 120',
+          svg: `
+            <path d="M46,14 C40,42 28,68 26,82 C24,94 36,98 46,90 C56,82 72,76 76,88 C80,98 68,108 58,104 C52,102 52,94 58,92" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="42" cy="80" r="3.5" fill="#1a1917"/>
+          `
+        },
+        3: {
+          name: '圆润J形回勾简约侧鼻',
+          viewBox: '0 0 90 120',
+          svg: `
+            <path d="M46,16 C52,44 62,72 60,84 C58,94 34,98 30,90 C26,82 38,78 46,82" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          `
+        },
+        4: {
+          name: '直角三角几何双点鼻',
+          viewBox: '0 0 90 120',
+          svg: `
+            <path d="M46,16 L64,94 L28,98 L36,58" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="48" cy="74" r="3.5" fill="#1a1917"/>
+            <circle cx="48" cy="86" r="3.5" fill="#1a1917"/>
+          `
+        },
+        5: {
+          name: '水滴三角正面双孔鼻',
+          viewBox: '0 0 90 120',
+          svg: `
+            <path d="M46,16 C38,44 26,72 28,84 C30,92 40,90 46,90 C52,90 62,92 64,84 C66,72 54,44 46,16 Z" fill="#f9f3e3" stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="39" cy="78" r="3.2" fill="#1a1a1a"/>
+            <circle cx="53" cy="78" r="3.2" fill="#1a1a1a"/>
+          `
+        },
+        6: {
+          name: '左圆圈鼻翼右螺旋抽象鼻',
+          viewBox: '0 0 90 120',
+          svg: `
+            <circle cx="22" cy="84" r="8" fill="none" stroke="#1a1917" stroke-width="4.5"/>
+            <path d="M58,18 C42,42 30,68 36,86 C42,102 68,104 76,90 C82,78 70,68 62,74 C56,78 58,86 64,86" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          `
+        }
+      },
+
+      // 4th roll: 嘴巴（1~6点）
+      mouth: {
+        1: {
+          name: 'M形波浪厚实微张嘴',
+          viewBox: '0 0 130 80',
+          svg: `
+            <path d="M18,38 C36,20 52,16 62,26 C68,32 72,32 78,26 C88,18 102,18 106,24 L106,46 C106,58 84,64 64,60 C44,56 32,48 32,40" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32,40 C52,44 82,46 106,42" fill="none" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+          `
+        },
+        2: {
+          name: '扁平波浪酷感撇嘴',
+          viewBox: '0 0 130 80',
+          svg: `
+            <path d="M18,36 C48,38 82,36 112,30" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round"/>
+            <path d="M24,38 C32,52 46,52 54,44 C68,52 96,48 110,32" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          `
+        },
+        3: {
+          name: '明显唇峰波浪线丰满双唇',
+          viewBox: '0 0 130 80',
+          svg: `
+            <path d="M16,42 C32,32 44,20 54,24 C60,26 63,28 65,28 C67,28 70,26 76,24 C86,20 98,32 114,42 C96,46 34,46 16,42 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.8" stroke-linejoin="round"/>
+            <path d="M18,44 C32,62 98,62 112,44" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round"/>
+          `
+        },
+        4: {
+          name: '左尖右圆侧向立体厚唇',
+          viewBox: '0 0 130 80',
+          svg: `
+            <path d="M18,42 C42,30 62,18 74,24 C80,27 84,27 90,23 C98,18 108,24 112,34 C94,40 46,44 18,42 Z" fill="#ffffff" stroke="#1a1917" stroke-width="4.8" stroke-linejoin="round"/>
+            <path d="M24,44 C46,60 92,56 110,36" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round"/>
+          `
+        },
+        5: {
+          name: '倾斜爱心轮廓厚嘴唇',
+          viewBox: '0 0 130 80',
+          svg: `
+            <path d="M36,44 C26,30 38,14 54,18 C66,21 76,34 94,38 C76,44 64,56 50,62 C34,68 24,52 36,44 Z" fill="#ffffff" stroke="#1a1917" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M38,44 C56,42 74,40 92,38" fill="none" stroke="#1a1917" stroke-width="4.5" stroke-linecap="round"/>
+          `
+        },
+        6: {
+          name: '双层向下弯曲极简弧线嘴',
+          viewBox: '0 0 130 80',
+          svg: `
+            <path d="M38,32 C62,24 88,24 108,32" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round"/>
+            <path d="M18,52 C44,34 84,32 110,44" fill="none" stroke="#1a1917" stroke-width="5" stroke-linecap="round"/>
+          `
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. 5个分步抽签槽位配置与全局状态（融合毕加索立体主义色块主题色）
+     * ============================================================================
+     */
+    const SLOT_CONFIGS = [
+      { key: 'face',     rollTag: '1st roll', title: '1. 脸型', category: 'face',  badgeBg: 'bg-[#e9b44c] text-[#1a1a1a]',   accentShadow: '#e9b44c', defaultFlipX: false },
+      { key: 'leftEye',  rollTag: '2nd roll', title: '2. 左眼', category: 'eye',   badgeBg: 'bg-[#1d4e89] text-[#f9f3e3]',   accentShadow: '#1d4e89', defaultFlipX: false },
+      { key: 'rightEye', rollTag: '2nd roll', title: '3. 右眼', category: 'eye',   badgeBg: 'bg-[#c83e37] text-[#f9f3e3]',   accentShadow: '#c83e37', defaultFlipX: true  },
+      { key: 'nose',     rollTag: '3rd roll', title: '4. 鼻子', category: 'nose',  badgeBg: 'bg-[#d96b27] text-[#f9f3e3]',   accentShadow: '#d96b27', defaultFlipX: false },
+      { key: 'mouth',    rollTag: '4th roll', title: '5. 嘴巴', category: 'mouth', badgeBg: 'bg-[#5b7553] text-[#f9f3e3]',   accentShadow: '#5b7553', defaultFlipX: false }
+    ];
+
+    const state = {
+      // 每个槽位的状态：{ status: 'idle' | 'rolling' | 'ready', displayNum: 1..6, finalNum: null | 1..6, placedCount: 0 }
+      slots: {
+        face:     { status: 'idle', displayNum: 1, finalNum: null, placedCount: 0 },
+        leftEye:  { status: 'idle', displayNum: 1, finalNum: null, placedCount: 0 },
+        rightEye: { status: 'idle', displayNum: 1, finalNum: null, placedCount: 0 },
+        nose:     { status: 'idle', displayNum: 1, finalNum: null, placedCount: 0 },
+        mouth:    { status: 'idle', displayNum: 1, finalNum: null, placedCount: 0 }
+      },
+      // 下方速写本画布上的拼贴图层列表（初始完全为空！）
+      items: [],
+      selectedId: null,
+      // 画布交互模式：'move' | 'draw'
+      mode: 'move',
+      brushTool: 'pen', // 'pen' | 'eraser'
+      brushColor: '#1a1917',
+      brushSize: 5,
+      strokes: [],
+      currentStroke: null
+    };
+
+    // 用于管理每个槽位的 2.5 秒动画定时器
+    const slotRollTimers = {};
+
+    /**
+     * ============================================================================
+     * 3. 骰子点数 SVG 渲染器
+     * ============================================================================
+     */
+    function getDiceSVG(num, sizeClass = "w-7 h-7") {
+      const pips = {
+        1: [[50, 50]],
+        2: [[72, 28], [28, 72]],
+        3: [[74, 26], [50, 50], [26, 74]],
+        4: [[30, 30], [70, 30], [30, 70], [70, 70]],
+        5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
+        6: [[30, 24], [70, 24], [30, 50], [70, 50], [30, 76], [70, 76]]
+      };
+      const dots = (pips[num] || pips[1]).map(([cx, cy]) =>
+        `<circle cx="${cx}" cy="${cy}" r="9.5" fill="#1a1917"/>`
+      ).join('');
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} inline-block">
+          <rect x="7" y="7" width="86" height="86" rx="18" fill="#ffffff" stroke="#1a1917" stroke-width="7.5" stroke-linejoin="round"/>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 4. 渲染上方 5 个分步抽签槽位卡片
+     * ============================================================================
+     */
+    function renderSlotsGrid() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+
+      SLOT_CONFIGS.forEach(cfg => {
+        const s = state.slots[cfg.key];
+        const partDef = SVG_PARTS[cfg.category][s.displayNum];
+        const isRolling = s.status === 'rolling';
+        const isReady = s.status === 'ready';
+
+        const card = document.createElement('div');
+        card.id = `slot-card-${cfg.key}`;
+        card.style.boxShadow = isRolling
+          ? '3px 4px 0px #c83e37'
+          : isReady
+            ? `3px 4px 0px ${cfg.accentShadow}, 5px 6px 0px #1a1a1a`
+            : '2px 3px 0px #1a1a1a';
+        card.className = `rounded-tl-xl rounded-br-xl rounded-tr-md rounded-bl-md border-2 border-[#1a1a1a] p-2 sm:p-3 flex flex-col justify-between transition-all ${
+          isRolling
+            ? 'bg-[#f4e3b8] border-[#c83e37]'
+            : isReady
+              ? 'bg-[#f9f3e3]'
+              : 'bg-[#efe4c8]/85'
+        }`;
+
+        // 顶部标签与动态骰子
+        const headerHtml = `
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <div class="min-w-0">
+              <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border border-[#1a1a1a] ${cfg.badgeBg}">
+                ${cfg.rollTag}
+              </span>
+              <h3 class="font-extrabold text-xs sm:text-sm text-[#1a1a1a] truncate sm:mt-0.5">${cfg.title}</h3>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <div id="slot-dice-${cfg.key}" class="${isRolling ? 'dice-rolling-loop' : ''}">
+                ${getDiceSVG(s.displayNum, 'w-6 h-6 sm:w-8 sm:h-8')}
+              </div>
+              <span class="text-[9px] sm:text-[10px] font-bold mt-0.5 ${isRolling ? 'text-[#c83e37]' : isReady ? 'text-[#1a1a1a]' : 'text-stone-500'}">
+                ${isRolling ? '抽取中' : isReady ? `${s.finalNum} 点` : '待投掷'}
+              </span>
+            </div>
+          </div>
+        `;
+
+        // 中央五官展示与可拖拽区域
+        let stageContentHtml = '';
+        if (s.status === 'idle') {
+          stageContentHtml = `
+            <div onclick="rollSingleSlot('${cfg.key}')" class="h-20 sm:h-28 rounded-lg border-2 border-dashed border-[#1a1a1a]/35 bg-[#f9f3e3]/80 hover:bg-[#e9b44c]/25 hover:border-[#1a1a1a] cursor-pointer flex flex-col items-center justify-center p-1.5 text-center transition">
+              <span class="text-xl sm:text-2xl mb-0.5 opacity-80">🎲</span>
+              <span class="text-[11px] sm:text-xs font-bold text-stone-700">点击抽签</span>
+            </div>
+          `;
+        } else if (isRolling) {
+          stageContentHtml = `
+            <div class="h-20 sm:h-28 rounded-lg border-2 border-[#c83e37] bg-[#f9f3e3] flex flex-col items-center justify-center p-1.5 relative overflow-hidden">
+              <div id="slot-preview-${cfg.key}" class="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center slot-shuffling-pop" style="transform: scaleX(${cfg.defaultFlipX ? -1 : 1})">
+                <svg viewBox="${partDef.viewBox}" class="w-full h-full overflow-visible">${partDef.svg}</svg>
+              </div>
+              <span class="text-[9px] sm:text-[10px] font-extrabold text-[#f9f3e3] bg-[#c83e37] px-1.5 py-0.2 rounded-full mt-0.5 animate-pulse">
+                变变变...
+              </span>
+            </div>
+          `;
+        } else {
+          // isReady 状态：可按住拖拽至下方速写本，也可点击快捷放入
+          stageContentHtml = `
+            <div
+              data-slot-drag="${cfg.key}"
+              title="按住直接拖入下方速写本画布（或轻点快捷加入）"
+              class="slot-draggable-area group h-20 sm:h-28 rounded-lg border-2 border-[#1a1a1a] bg-[#f4ecd8] hover:bg-[#e9b44c]/30 flex flex-col items-center justify-center p-1.5 relative transition-colors"
+            >
+              ${s.placedCount > 0 ? `<span class="absolute top-1 right-1 text-[9px] sm:text-[10px] font-extrabold bg-[#e9b44c] border border-[#1a1a1a] px-1 rounded">×${s.placedCount}</span>` : ''}
+              <div class="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center slot-locked-in group-hover:scale-105 transition-transform" style="transform: scaleX(${cfg.defaultFlipX ? -1 : 1})">
+                <svg viewBox="${partDef.viewBox}" class="w-full h-full overflow-visible drop-shadow-[1px_2px_0px_rgba(26,26,26,0.16)]">${partDef.svg}</svg>
+              </div>
+              <span class="text-[9px] sm:text-[10px] font-extrabold text-[#1a1a1a] bg-[#f9f3e3]/95 border border-[#1a1a1a]/50 px-1.5 py-0.2 rounded-full mt-0.5 flex items-center gap-0.5">
+                <span>👇</span><span>拖入画布</span>
+              </span>
+            </div>
+          `;
+        }
+
+        // 底部独立“掷骰子”按钮
+        const footerHtml = `
+          <button
+            onclick="rollSingleSlot('${cfg.key}')"
+            ${isRolling ? 'disabled' : ''}
+            class="sketch-btn mt-2 w-full py-1 sm:py-1.5 px-1.5 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 ${
+              isReady ? 'bg-white hover:bg-[#f4e3b8]' : 'bg-[#e9b44c] hover:bg-[#df9f28]'
+            }"
+          >
+            <span>🎲</span>
+            <span>${isRolling ? '抽取中' : isReady ? '重掷' : '掷骰子'}</span>
+          </button>
+        `;
+
+        card.innerHTML = headerHtml + stageContentHtml + footerHtml;
+        grid.appendChild(card);
+      });
+
+      // 为所有 ready 状态的槽位预览区绑定拖拽入画布事件（同时兼容 Pointer 与 Touch 阻止滚动）
+      document.querySelectorAll('[data-slot-drag]').forEach(el => {
+        el.addEventListener('pointerdown', handleSlotDragStart);
+        el.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. 核心需求：2.5 秒（2500ms）先快后慢老虎机式动态抽签动画
+     * ============================================================================
+     */
+    function rollSingleSlot(slotKey) {
+      const s = state.slots[slotKey];
+      if (s.status === 'rolling') return;
+
+      // 清理可能残留的旧定时器
+      if (slotRollTimers[slotKey]) {
+        clearTimeout(slotRollTimers[slotKey]);
+      }
+
+      s.status = 'rolling';
+      renderSlotsGrid();
+      updateRollAllBtnState();
+
+      const totalDuration = 2500; // 严格 2.5 秒等待与变化时间
+      const startTime = performance.now();
+      let currentNum = s.displayNum;
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / totalDuration, 1);
+
+        // 切换到与当前不同的随机点数 (1~6)，保证视觉上一直在跳动变化
+        let nextNum = Math.floor(Math.random() * 6) + 1;
+        if (nextNum === currentNum) {
+          nextNum = (currentNum % 6) + 1;
+        }
+        currentNum = nextNum;
+        s.displayNum = currentNum;
+
+        // 局部刷新该槽位内的骰子与五官SVG，避免整页重绘导致动画卡顿
+        const cfg = SLOT_CONFIGS.find(c => c.key === slotKey);
+        const diceEl = document.getElementById(`slot-dice-${slotKey}`);
+        const previewEl = document.getElementById(`slot-preview-${slotKey}`);
+        if (diceEl && previewEl && cfg) {
+          const partDef = SVG_PARTS[cfg.category][currentNum];
+          diceEl.innerHTML = getDiceSVG(currentNum, 'w-8 h-8');
+          previewEl.classList.remove('slot-shuffling-pop');
+          void previewEl.offsetWidth;
+          previewEl.classList.add('slot-shuffling-pop');
+          previewEl.innerHTML = `<svg viewBox="${partDef.viewBox}" class="w-full h-full overflow-visible">${partDef.svg}</svg>`;
+        }
+
+        if (progress < 1) {
+          // 先快后慢的节奏曲线：初期约 65ms 切换一次，临近 2.5 秒时放缓至 ~280ms
+          const delay = Math.round(65 + Math.pow(progress, 2.2) * 225);
+          slotRollTimers[slotKey] = setTimeout(() => requestAnimationFrame(tick), delay);
+        } else {
+          // 2.5 秒结束，定格最终点数与五官！
+          const finalDie = Math.floor(Math.random() * 6) + 1;
+          s.displayNum = finalDie;
+          s.finalNum = finalDie;
+          s.status = 'ready';
+
+          renderSlotsGrid();
+          updateRollAllBtnState();
+          updateReferenceAndSummary();
+          showToast(`🎉 ${cfg.title.split('. ')[1]}定格为 ${finalDie} 点（${SVG_PARTS[cfg.category][finalDie].name}），快拖入下方速写本吧！`);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // 一键全部掷骰子（5个槽位同时开启 2.5 秒老虎机错峰定格开奖）
+    function rollAllSlots() {
+      SLOT_CONFIGS.forEach((cfg, idx) => {
+        setTimeout(() => {
+          rollSingleSlot(cfg.key);
+        }, idx * 80); // 轻微错开 80ms 更有老虎机依次开奖的仪式感
+      });
+    }
+
+    function updateRollAllBtnState() {
+      const anyRolling = Object.values(state.slots).some(s => s.status === 'rolling');
+      const btn = document.getElementById('rollAllBtn');
+      btn.disabled = anyRolling;
+      btn.innerHTML = anyRolling
+        ? `<span class="animate-spin inline-block">🎲</span><span>五官随机抽取中 (2.5秒)...</span>`
+        : `<span class="text-sm sm:text-base">🎰</span><span>全部掷骰子 (2.5秒开奖)</span>`;
+    }
+
+    /**
+     * ============================================================================
+     * 6. 核心需求：从上方槽位直接拖拽五官放入下方速写本画布（支持鼠标 & 触屏）
+     * ============================================================================
+     */
+    let slotDragSession = null;
+
+    function handleSlotDragStart(e) {
+      const slotKey = e.currentTarget.dataset.slotDrag;
+      const s = state.slots[slotKey];
+      const cfg = SLOT_CONFIGS.find(c => c.key === slotKey);
+      if (!s || s.status !== 'ready' || !cfg) return;
+
+      if (e.cancelable) e.preventDefault();
+      const partDef = SVG_PARTS[cfg.category][s.finalNum];
+
+      slotDragSession = {
+        slotKey,
+        cfg,
+        diceNum: s.finalNum,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false
+      };
+
+      // 准备跟随鼠标/手指的半透明手绘五官幽灵预览
+      const ghost = document.getElementById('dragGhost');
+      const ghostInner = document.getElementById('dragGhostInner');
+      ghostInner.style.transform = `scaleX(${cfg.defaultFlipX ? -1 : 1})`;
+      ghostInner.innerHTML = `<svg viewBox="${partDef.viewBox}" class="w-full h-full overflow-visible opacity-90">${partDef.svg}</svg>`;
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+      ghost.classList.remove('hidden');
+
+      window.addEventListener('pointermove', handleSlotDragMove, { passive: false });
+      window.addEventListener('pointerup', handleSlotDragEnd);
+      window.addEventListener('pointercancel', handleSlotDragEnd);
+    }
+
+    function handleSlotDragMove(e) {
+      if (!slotDragSession) return;
+      if (e.cancelable) e.preventDefault();
+
+      const dx = e.clientX - slotDragSession.startX;
+      const dy = e.clientY - slotDragSession.startY;
+      if (Math.hypot(dx, dy) > 6) {
+        slotDragSession.moved = true;
+      }
+
+      const ghost = document.getElementById('dragGhost');
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+
+      // 检测是否悬停在下方速写本画布上方
+      const stage = document.getElementById('artStage');
+      const rect = stage.getBoundingClientRect();
+      const isOverStage = (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      );
+
+      stage.classList.toggle('drop-target-active', isOverStage);
+    }
+
+    function handleSlotDragEnd(e) {
+      if (!slotDragSession) return;
+      window.removeEventListener('pointermove', handleSlotDragMove);
+      window.removeEventListener('pointerup', handleSlotDragEnd);
+      window.removeEventListener('pointercancel', handleSlotDragEnd);
+
+      const ghost = document.getElementById('dragGhost');
+      ghost.classList.add('hidden');
+
+      const stage = document.getElementById('artStage');
+      stage.classList.remove('drop-target-active');
+
+      const rect = stage.getBoundingClientRect();
+      const { slotKey, cfg, diceNum, moved } = slotDragSession;
+      slotDragSession = null;
+
+      // 判断是否释放在速写本画布区域内
+      const isInsideStage = (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      );
+
+      if (isInsideStage) {
+        // 精准计算释放在画布中的百分比落点坐标
+        const xPercent = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+        const yPercent = Math.max(8, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+        placePartOntoStage(cfg.category, diceNum, {
+          slotKey,
+          x: xPercent,
+          y: yPercent,
+          flipX: cfg.defaultFlipX,
+          label: cfg.title.split('. ')[1]
+        });
+      } else if (!moved) {
+        // 辅助快捷交互：如果用户只是轻点了一下槽位内的五官（没有拖出），也自动放入画布中央偏随机位置
+        const defaultPos = {
+          face:     { x: 50, y: 50 },
+          leftEye:  { x: 39, y: 41 },
+          rightEye: { x: 61, y: 41 },
+          nose:     { x: 50, y: 53 },
+          mouth:    { x: 50, y: 70 }
+        }[slotKey] || { x: 50, y: 50 };
+
+        placePartOntoStage(cfg.category, diceNum, {
+          slotKey,
+          x: defaultPos.x + (Math.random() - 0.5) * 4,
+          y: defaultPos.y + (Math.random() - 0.5) * 4,
+          flipX: cfg.defaultFlipX,
+          label: cfg.title.split('. ')[1]
+        });
+      }
+    }
+
+    // 将五官实例化添加到下方速写本画布中
+    function placePartOntoStage(category, diceNum, opts = {}) {
+      if (state.mode === 'draw') setCanvasMode('move');
+
+      const defaultScale = {
+        face: 1.35,
+        eye: 0.88,
+        nose: 0.92,
+        mouth: 0.95
+      }[category] || 0.9;
+
+      // 脸型默认放在底层 (zIndex = 1)，其余五官叠加在上方
+      const maxZ = state.items.length > 0 ? Math.max(...state.items.map(i => i.zIndex), 2) : 2;
+      const zIndex = category === 'face' ? 1 : maxZ + 1;
+
+      const newItem = {
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        slotKey: opts.slotKey || null,
+        category,
+        diceNum,
+        x: opts.x ?? 50,
+        y: opts.y ?? 50,
+        scale: opts.scale ?? defaultScale,
+        rotate: opts.rotate ?? 0,
+        flipX: opts.flipX ?? false,
+        zIndex,
+        label: opts.label || SVG_PARTS[category][diceNum].name
+      };
+
+      state.items.push(newItem);
+
+      if (opts.slotKey && state.slots[opts.slotKey]) {
+        state.slots[opts.slotKey].placedCount += 1;
+        renderSlotsGrid();
+      }
+
+      selectItem(newItem.id);
+      renderCollageItems();
+      updateEmptyCanvasHint();
+      showToast(`✨ 已将「${newItem.label}」放入速写本！`);
+    }
+
+    /**
+     * ============================================================================
+     * 7. 速写本画布渲染与自由移动/缩放/旋转/镜像/复制控制
+     * ============================================================================
+     */
+    function renderCollageItems() {
+      const layer = document.getElementById('collageLayer');
+      layer.innerHTML = '';
+
+      const sorted = [...state.items].sort((a, b) => a.zIndex - b.zIndex);
+
+      sorted.forEach(item => {
+        const partDef = SVG_PARTS[item.category][item.diceNum];
+        const isSelected = item.id === state.selectedId;
+
+        const baseWidthPercent = {
+          face: 32,
+          eye: 17,
+          nose: 12,
+          mouth: 18
+        }[item.category] || 17;
+
+        const el = document.createElement('div');
+        el.className = `collage-item absolute flex items-center justify-center ${isSelected ? 'selected' : ''}`;
+        el.dataset.id = item.id;
+        el.style.left = `${item.x}%`;
+        el.style.top = `${item.y}%`;
+        el.style.width = `${baseWidthPercent}%`;
+        el.style.zIndex = item.zIndex;
+        el.style.transform = `translate(-50%, -50%) scale(${item.scale}) rotate(${item.rotate}deg) scaleX(${item.flipX ? -1 : 1})`;
+
+        el.innerHTML = `
+          <div class="selection-ring absolute -inset-2.5"></div>
+          <svg viewBox="${partDef.viewBox}" class="w-full h-auto overflow-visible drop-shadow-[1px_2px_0px_rgba(26,25,23,0.12)]">
+            ${partDef.svg}
+          </svg>
+        `;
+
+        el.addEventListener('pointerdown', (e) => handleCanvasItemPointerDown(e, item.id));
+        layer.appendChild(el);
+      });
+    }
+
+    function selectItem(id) {
+      state.selectedId = id;
+      updateSelectedToolbar();
+    }
+
+    function updateSelectedToolbar() {
+      const item = state.items.find(it => it.id === state.selectedId);
+      const labelEl = document.getElementById('selectedPartLabel');
+      const btnsEl = document.getElementById('selectedActionBtns');
+
+      if (!item) {
+        labelEl.textContent = '点击或双指捏合画布中的五官可微调';
+        labelEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-[#efe4c8] text-stone-700 border border-[#1a1a1a]/30';
+        btnsEl.classList.add('opacity-45', 'pointer-events-none');
+      } else {
+        const partName = SVG_PARTS[item.category][item.diceNum].name;
+        labelEl.textContent = `已选：${item.label} (${item.diceNum}点 · ${partName})`;
+        labelEl.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#e9b44c] text-[#1a1a1a] border-2 border-[#1a1a1a]';
+        btnsEl.classList.remove('opacity-45', 'pointer-events-none');
+      }
+    }
+
+    function updateEmptyCanvasHint() {
+      const hint = document.getElementById('emptyCanvasHint');
+      const isEmpty = state.items.length === 0 && state.strokes.length === 0;
+      hint.style.opacity = isEmpty ? '1' : '0';
+    }
+
+    /**
+     * ============================================================================
+     * 7.5 单指拖拽移动 + 双指捏合缩放（Pinch-to-Zoom）与双指旋转（Two-Finger Rotate）
+     * ============================================================================
+     */
+    let canvasDragState = null;
+    let pinchGestureState = null;
+
+    function getTouchDistance(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function getTouchAngleDeg(t1, t2) {
+      return (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI;
+    }
+
+    function applyTransformToItemDom(item) {
+      const domEl = document.querySelector(`.collage-item[data-id="${item.id}"]`);
+      if (domEl) {
+        domEl.style.left = `${item.x}%`;
+        domEl.style.top = `${item.y}%`;
+        domEl.style.transform = `translate(-50%, -50%) scale(${item.scale}) rotate(${item.rotate}deg) scaleX(${item.flipX ? -1 : 1})`;
+      }
+    }
+
+    function handleCanvasItemPointerDown(e, id) {
+      if (state.mode !== 'move') return;
+      // 若当前处于双指捏合手势中，交由 touchmove 接管
+      if (pinchGestureState) return;
+
+      e.stopPropagation();
+      selectItem(id);
+      renderCollageItems();
+
+      const stage = document.getElementById('artStage');
+      const rect = stage.getBoundingClientRect();
+      const item = state.items.find(it => it.id === id);
+      if (!item) return;
+
+      canvasDragState = {
+        id,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: item.x,
+        origY: item.y,
+        stageWidth: rect.width,
+        stageHeight: rect.height
+      };
+
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!canvasDragState || pinchGestureState) return;
+      if (e.pointerId !== canvasDragState.pointerId) return;
+
+      const item = state.items.find(it => it.id === canvasDragState.id);
+      if (!item) return;
+
+      const dxPercent = ((e.clientX - canvasDragState.startX) / canvasDragState.stageWidth) * 100;
+      const dyPercent = ((e.clientY - canvasDragState.startY) / canvasDragState.stageHeight) * 100;
+
+      item.x = Math.max(4, Math.min(96, canvasDragState.origX + dxPercent));
+      item.y = Math.max(4, Math.min(96, canvasDragState.origY + dyPercent));
+
+      applyTransformToItemDom(item);
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (canvasDragState && e.pointerId === canvasDragState.pointerId) {
+        canvasDragState = null;
+      }
+    });
+
+    window.addEventListener('pointercancel', () => {
+      canvasDragState = null;
+    });
+
+    // 多点触控监听：在画布中通过两指操控缩放五官大小与旋转角度
+    const artStageEl = document.getElementById('artStage');
+
+    artStageEl.addEventListener('touchstart', (e) => {
+      if (state.mode !== 'move') return;
+
+      if (e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        // 终止单指移动，切入双指变换模式
+        canvasDragState = null;
+
+        // 优先查找两指按住的五官元素，否则作用于当前已选中的五官
+        let targetItem = null;
+        for (let i = 0; i < e.touches.length; i++) {
+          const el = e.touches[i].target.closest('.collage-item');
+          if (el && el.dataset.id) {
+            targetItem = state.items.find(it => it.id === el.dataset.id);
+            if (targetItem) break;
+          }
+        }
+        if (!targetItem && state.selectedId) {
+          targetItem = state.items.find(it => it.id === state.selectedId);
+        }
+        if (!targetItem && state.items.length > 0) {
+          // 若尚未选中任何五官，自动选中最上层的五官方便双指直接操作
+          targetItem = [...state.items].sort((a, b) => b.zIndex - a.zIndex)[0];
+        }
+
+        if (!targetItem) return;
+
+        if (state.selectedId !== targetItem.id) {
+          selectItem(targetItem.id);
+          renderCollageItems();
+        }
+
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const stageRect = artStageEl.getBoundingClientRect();
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+
+        pinchGestureState = {
+          itemId: targetItem.id,
+          initialDistance: Math.max(12, getTouchDistance(t1, t2)),
+          initialAngle: getTouchAngleDeg(t1, t2),
+          initialScale: targetItem.scale,
+          initialRotate: targetItem.rotate,
+          initialMidX: midX,
+          initialMidY: midY,
+          origX: targetItem.x,
+          origY: targetItem.y,
+          stageWidth: stageRect.width,
+          stageHeight: stageRect.height
+        };
+      }
+    }, { passive: false });
+
+    artStageEl.addEventListener('touchmove', (e) => {
+      if (state.mode !== 'move' || !pinchGestureState) return;
+      if (e.touches.length < 2) return;
+      if (e.cancelable) e.preventDefault();
+
+      const item = state.items.find(it => it.id === pinchGestureState.itemId);
+      if (!item) return;
+
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+
+      // 1. 双指间距比 -> 缩放比例
+      const currentDist = Math.max(12, getTouchDistance(t1, t2));
+      const scaleRatio = currentDist / pinchGestureState.initialDistance;
+      item.scale = Math.max(0.3, Math.min(2.8, +(pinchGestureState.initialScale * scaleRatio).toFixed(3)));
+
+      // 2. 双指连线夹角差 -> 旋转角度（考虑镜像翻转时的视觉方向一致性）
+      const currentAngle = getTouchAngleDeg(t1, t2);
+      const angleDelta = currentAngle - pinchGestureState.initialAngle;
+      item.rotate = Math.round((pinchGestureState.initialRotate + angleDelta) % 360);
+
+      // 3. 双指中心点位移 -> 同步平滑跟随平移
+      const currentMidX = (t1.clientX + t2.clientX) / 2;
+      const currentMidY = (t1.clientY + t2.clientY) / 2;
+      const dxPercent = ((currentMidX - pinchGestureState.initialMidX) / pinchGestureState.stageWidth) * 100;
+      const dyPercent = ((currentMidY - pinchGestureState.initialMidY) / pinchGestureState.stageHeight) * 100;
+      item.x = Math.max(4, Math.min(96, pinchGestureState.origX + dxPercent));
+      item.y = Math.max(4, Math.min(96, pinchGestureState.origY + dyPercent));
+
+      applyTransformToItemDom(item);
+    }, { passive: false });
+
+    artStageEl.addEventListener('touchend', (e) => {
+      if (pinchGestureState && e.touches.length < 2) {
+        pinchGestureState = null;
+      }
+    });
+
+    artStageEl.addEventListener('touchcancel', () => {
+      pinchGestureState = null;
+    });
+
+    // 点击画布空白处取消选中
+    artStageEl.addEventListener('pointerdown', (e) => {
+      if (pinchGestureState) return;
+      if (state.mode === 'move' && (e.target.id === 'artStage' || e.target.id === 'collageLayer')) {
+        state.selectedId = null;
+        renderCollageItems();
+        updateSelectedToolbar();
+      }
+    });
+
+    // 变换操作：缩放、旋转、镜像
+    function transformSelected(type, delta = 0) {
+      const item = state.items.find(it => it.id === state.selectedId);
+      if (!item) return;
+
+      if (type === 'scale') {
+        item.scale = Math.max(0.3, Math.min(2.8, +(item.scale + delta).toFixed(2)));
+      } else if (type === 'rotate') {
+        item.rotate = (item.rotate + delta) % 360;
+      } else if (type === 'flipX') {
+        item.flipX = !item.flipX;
+      }
+      renderCollageItems();
+    }
+
+    // 图层上下移动
+    function changeLayerOrder(dir) {
+      const item = state.items.find(it => it.id === state.selectedId);
+      if (!item) return;
+      const maxZ = Math.max(...state.items.map(i => i.zIndex), 1);
+      const minZ = Math.min(...state.items.map(i => i.zIndex), 1);
+      item.zIndex = dir > 0 ? maxZ + 1 : Math.max(0, minZ - 1);
+      renderCollageItems();
+      showToast(dir > 0 ? '⬆ 已置顶该图层' : '⬇ 已置底该图层');
+    }
+
+    // 复制当前选中五官
+    function duplicateSelectedPart() {
+      const item = state.items.find(it => it.id === state.selectedId);
+      if (!item) return;
+      const maxZ = Math.max(...state.items.map(i => i.zIndex), 1);
+      const copy = {
+        ...item,
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        x: Math.min(92, item.x + 5),
+        y: Math.min(92, item.y + 5),
+        zIndex: maxZ + 1
+      };
+      state.items.push(copy);
+      selectItem(copy.id);
+      renderCollageItems();
+      showToast('📑 已复制一份相同五官');
+    }
+
+    // 删除当前选中五官
+    function deleteSelectedPart() {
+      const idx = state.items.findIndex(it => it.id === state.selectedId);
+      if (idx === -1) return;
+      state.items.splice(idx, 1);
+      state.selectedId = null;
+      renderCollageItems();
+      updateSelectedToolbar();
+      updateEmptyCanvasHint();
+      showToast('🗑️ 已移除该五官');
+    }
+
+    // 清空整个速写本画布（保留上方槽位抽取结果，方便重新拼贴）
+    function clearSketchbook() {
+      state.items = [];
+      state.selectedId = null;
+      Object.values(state.slots).forEach(s => { s.placedCount = 0; });
+      clearStrokes(true);
+      renderSlotsGrid();
+      renderCollageItems();
+      updateSelectedToolbar();
+      updateEmptyCanvasHint();
+      showToast('🧹 速写本已清空，可重新从上方拖拽五官拼贴');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 原图 4×6 骰子规则对照表抽屉
+     * ============================================================================
+     */
+    function renderReferenceTable() {
+      const tbody = document.getElementById('referenceTableBody');
+      let html = '';
+
+      for (let num = 1; num <= 6; num++) {
+        html += `
+          <tr class="h-20">
+            <td class="border-r-2 border-[#1a1917] bg-stone-50 p-1.5">
+              ${getDiceSVG(num, 'w-10 h-10 mx-auto')}
+            </td>
+            <td onclick="addFromReferenceTable('face', ${num})" data-ref="face-${num}" class="ref-cell border-r border-[#1a1917] p-1.5" title="点击加入：${SVG_PARTS.face[num].name}">
+              <svg viewBox="${SVG_PARTS.face[num].viewBox}" class="w-11 h-14 mx-auto overflow-visible">${SVG_PARTS.face[num].svg}</svg>
+            </td>
+            <td onclick="addFromReferenceTable('eye', ${num})" data-ref="eye-${num}" class="ref-cell border-r border-[#1a1917] p-1.5" title="点击加入：${SVG_PARTS.eye[num].name}">
+              <svg viewBox="${SVG_PARTS.eye[num].viewBox}" class="w-14 h-11 mx-auto overflow-visible">${SVG_PARTS.eye[num].svg}</svg>
+            </td>
+            <td onclick="addFromReferenceTable('nose', ${num})" data-ref="nose-${num}" class="ref-cell border-r border-[#1a1917] p-1.5" title="点击加入：${SVG_PARTS.nose[num].name}">
+              <svg viewBox="${SVG_PARTS.nose[num].viewBox}" class="w-10 h-14 mx-auto overflow-visible">${SVG_PARTS.nose[num].svg}</svg>
+            </td>
+            <td onclick="addFromReferenceTable('mouth', ${num})" data-ref="mouth-${num}" class="ref-cell p-1.5" title="点击加入：${SVG_PARTS.mouth[num].name}">
+              <svg viewBox="${SVG_PARTS.mouth[num].viewBox}" class="w-14 h-10 mx-auto overflow-visible">${SVG_PARTS.mouth[num].svg}</svg>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function addFromReferenceTable(category, num) {
+      placePartOntoStage(category, num, {
+        x: 46 + Math.random() * 8,
+        y: 46 + Math.random() * 8,
+        label: SVG_PARTS[category][num].name
+      });
+      toggleReferenceDrawer();
+    }
+
+    function updateReferenceAndSummary() {
+      document.querySelectorAll('.ref-cell').forEach(el => el.classList.remove('ref-cell-active'));
+
+      const f = state.slots.face.finalNum;
+      const le = state.slots.leftEye.finalNum;
+      const re = state.slots.rightEye.finalNum;
+      const n = state.slots.nose.finalNum;
+      const m = state.slots.mouth.finalNum;
+
+      if (f) document.querySelector(`[data-ref="face-${f}"]`)?.classList.add('ref-cell-active');
+      if (le) document.querySelector(`[data-ref="eye-${le}"]`)?.classList.add('ref-cell-active');
+      if (re) document.querySelector(`[data-ref="eye-${re}"]`)?.classList.add('ref-cell-active');
+      if (n) document.querySelector(`[data-ref="nose-${n}"]`)?.classList.add('ref-cell-active');
+      if (m) document.querySelector(`[data-ref="mouth-${m}"]`)?.classList.add('ref-cell-active');
+
+      document.getElementById('stageDiceSummary').textContent =
+        `抽签记录：脸${f || '-'} | 左眼${le || '-'} | 右眼${re || '-'} | 鼻${n || '-'} | 嘴${m || '-'}`;
+    }
+
+    function toggleReferenceDrawer() {
+      const drawer = document.getElementById('referenceDrawer');
+      drawer.classList.toggle('hidden');
+      drawer.classList.toggle('flex');
+    }
+
+    /**
+     * ============================================================================
+     * 9. 手绘涂鸦画笔 & 橡皮擦 Canvas 逻辑
+     * ============================================================================
+     */
+    const doodleCanvas = document.getElementById('doodleCanvas');
+    const doodleCtx = doodleCanvas.getContext('2d');
+
+    function resizeDoodleCanvas() {
+      const stage = document.getElementById('artStage');
+      const rect = stage.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      doodleCanvas.width = rect.width * dpr;
+      doodleCanvas.height = rect.height * dpr;
+      doodleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawAllStrokes();
+    }
+
+    function setCanvasMode(mode) {
+      state.mode = mode;
+      const moveBtn = document.getElementById('modeMoveBtn');
+      const drawBtn = document.getElementById('modeDrawBtn');
+      const drawControls = document.getElementById('drawControls');
+      const actionBtns = document.getElementById('selectedActionBtns');
+
+      if (mode === 'draw') {
+        state.selectedId = null;
+        renderCollageItems();
+        updateSelectedToolbar();
+        doodleCanvas.classList.remove('pointer-events-none');
+        doodleCanvas.style.cursor = 'crosshair';
+        drawControls.classList.remove('hidden');
+        actionBtns.classList.add('hidden');
+        drawBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-[#1a1a1a] text-[#f9f3e3] transition flex items-center gap-1';
+        moveBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-[#1a1a1a] hover:bg-[#e9b44c]/40 transition flex items-center gap-1';
+        showToast('✏️ 毕加索油画笔已开启：可自由绘制头发、几何色块或签名');
+      } else {
+        doodleCanvas.classList.add('pointer-events-none');
+        drawControls.classList.add('hidden');
+        actionBtns.classList.remove('hidden');
+        moveBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-[#1a1a1a] text-[#f9f3e3] transition flex items-center gap-1';
+        drawBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-[#1a1a1a] hover:bg-[#e9b44c]/40 transition flex items-center gap-1';
+      }
+    }
+
+    function setBrushTool(tool, color = null) {
+      state.brushTool = tool;
+      if (color) state.brushColor = color;
+
+      // 更新颜色按钮高亮
+      document.querySelectorAll('.brush-color-btn').forEach(btn => {
+        const isMatch = tool === 'pen' && btn.dataset.brushColor === state.brushColor;
+        btn.classList.toggle('ring-2', isMatch);
+        btn.classList.toggle('ring-offset-1', isMatch);
+        btn.classList.toggle('ring-[#1a1a1a]', isMatch);
+      });
+
+      // 更新橡皮擦高亮
+      const eraserBtn = document.getElementById('eraserBtn');
+      if (tool === 'eraser') {
+        eraserBtn.classList.add('bg-[#e9b44c]');
+        eraserBtn.classList.remove('bg-white');
+      } else {
+        eraserBtn.classList.remove('bg-[#e9b44c]');
+        eraserBtn.classList.add('bg-white');
+      }
+    }
+
+    function setBrushSize(size) {
+      state.brushSize = size;
+      document.querySelectorAll('.brush-size-btn').forEach(btn => {
+        const isMatch = Number(btn.dataset.brushSize) === size;
+        btn.className = isMatch
+          ? 'brush-size-btn px-2 py-0.5 rounded text-[11px] font-bold bg-[#1a1917] text-white'
+          : 'brush-size-btn px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-stone-300';
+      });
+    }
+
+    doodleCanvas.addEventListener('pointerdown', (e) => {
+      if (state.mode !== 'draw') return;
+      const rect = doodleCanvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+
+      state.currentStroke = {
+        tool: state.brushTool,
+        color: state.brushColor,
+        size: state.brushTool === 'eraser' ? state.brushSize * 3.2 : state.brushSize,
+        points: [{ nx, ny }]
+      };
+      state.strokes.push(state.currentStroke);
+      doodleCanvas.setPointerCapture(e.pointerId);
+      redrawAllStrokes();
+      updateEmptyCanvasHint();
+    });
+
+    doodleCanvas.addEventListener('pointermove', (e) => {
+      if (!state.currentStroke) return;
+      const rect = doodleCanvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      state.currentStroke.points.push({ nx, ny });
+      redrawAllStrokes();
+    });
+
+    doodleCanvas.addEventListener('pointerup', () => {
+      state.currentStroke = null;
+    });
+
+    function redrawAllStrokes(targetCtx = doodleCtx, targetW = null, targetH = null, scaleRatio = 1) {
+      const rect = doodleCanvas.getBoundingClientRect();
+      const w = targetW || rect.width;
+      const h = targetH || rect.height;
+
+      targetCtx.clearRect(0, 0, w, h);
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+
+      state.strokes.forEach(stroke => {
+        if (!stroke.points.length) return;
+        targetCtx.save();
+        if (stroke.tool === 'eraser') {
+          targetCtx.globalCompositeOperation = 'destination-out';
+          targetCtx.strokeStyle = 'rgba(0,0,0,1)';
+        } else {
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.strokeStyle = stroke.color;
+          targetCtx.fillStyle = stroke.color;
+        }
+        targetCtx.lineWidth = stroke.size * scaleRatio;
+
+        if (stroke.points.length === 1) {
+          const p = stroke.points[0];
+          targetCtx.beginPath();
+          targetCtx.arc(p.nx * w, p.ny * h, (stroke.size * scaleRatio) / 2, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else {
+          targetCtx.beginPath();
+          stroke.points.forEach((p, idx) => {
+            const x = p.nx * w;
+            const y = p.ny * h;
+            if (idx === 0) targetCtx.moveTo(x, y);
+            else targetCtx.lineTo(x, y);
+          });
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+      });
+    }
+
+    function undoLastStroke() {
+      state.strokes.pop();
+      redrawAllStrokes();
+      updateEmptyCanvasHint();
+    }
+
+    function clearStrokes(silent = false) {
+      state.strokes = [];
+      redrawAllStrokes();
+      updateEmptyCanvasHint();
+      if (!silent) showToast('🧹 已清空涂鸦笔画');
+    }
+
+    /**
+     * ============================================================================
+     * 10. 一键导出高清手绘风海报 PNG（毕加索立体主义美术馆展览级海报）
+     * ============================================================================
+     */
+    async function exportPoster() {
+      if (state.items.length === 0 && state.strokes.length === 0) {
+        showToast('⚠️ 速写本还是空白的哦，先掷骰子并拖入五官吧！');
+        return;
+      }
+
+      showToast('🖼️ 正在装裱作品，随机挑选博物馆画框...');
+      const stage = document.getElementById('artStage');
+      const stageRect = stage.getBoundingClientRect();
+
+      // 三款博物馆画框：古典鎏金、深色胡桃木、现代白色展框
+      const frames = [
+        {
+          name: '古典鎏金雕花框', type: 'gold',
+          outer: '#8d642b', inner: '#e8c77d', highlight: '#fff0bd',
+          shadow: 'rgba(42, 28, 12, .42)', mat: '#eee3cc'
+        },
+        {
+          name: '深色胡桃木框', type: 'wood',
+          outer: '#38251d', inner: '#8a5a38', highlight: '#c18a5c',
+          shadow: 'rgba(20, 13, 9, .48)', mat: '#e6dac5'
+        },
+        {
+          name: '现代白色美术馆框', type: 'white',
+          outer: '#f4f0e7', inner: '#b8b1a5', highlight: '#ffffff',
+          shadow: 'rgba(35, 32, 27, .30)', mat: '#fbf8ef'
+        }
+      ];
+      const frame = frames[Math.floor(Math.random() * frames.length)];
+
+      // 海报以画框为主体：墙面留白 + 立体投影 + 画框 + 卡纸 + 画布
+      // 以 3 倍像素密度导出：所有排版仍使用原有逻辑尺寸，避免改变画面构图。
+      const exportW = 1400;
+      const exportH = 1660;
+      const exportScale = 3;
+      const canvas = document.createElement('canvas');
+      canvas.width = exportW * exportScale;
+      canvas.height = exportH * exportScale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(exportScale, exportScale);
+
+      // 博物馆暖灰墙面与细微墙面肌理
+      ctx.fillStyle = '#e9e5dc';
+      ctx.fillRect(0, 0, exportW, exportH);
+      for (let i = 0; i < 9500; i++) {
+        const x = Math.random() * exportW;
+        const y = Math.random() * exportH;
+        ctx.fillStyle = `rgba(75,65,48,${Math.random() * 0.025})`;
+        ctx.fillRect(x, y, 1.2, 1.2);
+      }
+
+      // 展签式标题
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#39352e';
+      ctx.font = 'bold 34px "Inter", sans-serif';
+      ctx.fillText('MUSEUM COLLECTION  ·  CUBISM PORTRAIT', exportW / 2, 76);
+      ctx.fillStyle = '#82796a';
+      ctx.font = '22px "Inter", sans-serif';
+      ctx.fillText('重生之我是毕加索  /  立体主义拼贴肖像', exportW / 2, 119);
+
+      // 画框整体尺寸与透视投影
+      const frameX = 118, frameY = 178, frameW = 1164, frameH = 1280;
+      ctx.save();
+      ctx.shadowColor = frame.shadow;
+      ctx.shadowBlur = 42;
+      ctx.shadowOffsetX = 18;
+      ctx.shadowOffsetY = 28;
+      ctx.fillStyle = frame.outer;
+      ctx.fillRect(frameX, frameY, frameW, frameH);
+      ctx.restore();
+
+      // 框体多层压边，制造厚度和真实反光
+      const bevel = (x, y, w, h, color, lineWidth) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.strokeRect(x, y, w, h);
+      };
+      ctx.fillStyle = frame.outer;
+      ctx.fillRect(frameX, frameY, frameW, frameH);
+      bevel(frameX + 7, frameY + 7, frameW - 14, frameH - 14, frame.highlight, 7);
+      bevel(frameX + 19, frameY + 19, frameW - 38, frameH - 38, frame.inner, 13);
+      bevel(frameX + 34, frameY + 34, frameW - 68, frameH - 68, frame.highlight, 3);
+      bevel(frameX + 46, frameY + 46, frameW - 92, frameH - 92, 'rgba(20,15,10,.48)', 5);
+
+      if (frame.type === 'gold') {
+        // 古典鎏金框的内外细线与角部装饰
+        bevel(frameX + 13, frameY + 13, frameW - 26, frameH - 26, '#f6dfa0', 3);
+        bevel(frameX + 27, frameY + 27, frameW - 54, frameH - 54, '#6e481e', 2);
+        const corners = [[frameX+62,frameY+62],[frameX+frameW-62,frameY+62],
+                         [frameX+62,frameY+frameH-62],[frameX+frameW-62,frameY+frameH-62]];
+        corners.forEach(([x,y]) => {
+          ctx.save(); ctx.translate(x,y);
+          ctx.fillStyle = '#f2d58e'; ctx.strokeStyle = '#76501f'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0,0,17,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-9,-9); ctx.lineTo(9,9); ctx.moveTo(9,-9); ctx.lineTo(-9,9); ctx.stroke();
+          ctx.restore();
+        });
+      } else if (frame.type === 'wood') {
+        // 木纹方向性细线
+        for (let i = 0; i < 34; i++) {
+          const offset = 25 + i * 32;
+          ctx.strokeStyle = `rgba(220,166,112,${0.08 + (i%3)*0.035})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(frameX + offset, frameY + 8);
+          ctx.lineTo(frameX + offset + 8, frameY + frameH - 8);
+          ctx.stroke();
+        }
+      } else {
+        // 现代展框的极简窄边与微弱金属倒角
+        bevel(frameX + 12, frameY + 12, frameW - 24, frameH - 24, '#ffffff', 5);
+        bevel(frameX + 30, frameY + 30, frameW - 60, frameH - 60, '#d0cbc1', 2);
+      }
+
+      // 内衬卡纸与深凹阴影
+      const matX = frameX + 78, matY = frameY + 78;
+      const matW = frameW - 156, matH = frameH - 156;
+      ctx.fillStyle = 'rgba(20,15,10,.25)';
+      ctx.fillRect(matX + 10, matY + 13, matW, matH);
+      ctx.fillStyle = frame.mat;
+      ctx.fillRect(matX, matY, matW, matH);
+      ctx.strokeStyle = 'rgba(75,62,43,.24)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(matX + 5, matY + 5, matW - 10, matH - 10);
+
+      // 作品纸张：轻微纸纹、投影和内凹装裱效果
+      const artMarginX = 76;
+      const artMarginY = 76;
+      const availableArtW = matW - artMarginX * 2;
+      const availableArtH = matH - artMarginY * 2;
+
+      // 关键修复：导出画芯严格沿用编辑画布的宽高比。
+      // 使用 contain 方式放入卡纸，不拉伸、不裁切，也不改动任何五官的位置/缩放/旋转。
+      const sourceAspect = stageRect.width / stageRect.height;
+      const artW = Math.min(availableArtW, availableArtH * sourceAspect);
+      const artH = artW / sourceAspect;
+      const artX = matX + (matW - artW) / 2;
+      const artY = matY + (matH - artH) / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(30,24,16,.30)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetX = 7;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#f4ecd8';
+      ctx.fillRect(artX, artY, artW, artH);
+      ctx.restore();
+      ctx.fillStyle = '#f4ecd8';
+      ctx.fillRect(artX, artY, artW, artH);
+
+      // 亚麻纸张底纹与立体主义淡色几何
+      for (let i = 0; i < 5200; i++) {
+        const x = artX + Math.random() * artW;
+        const y = artY + Math.random() * artH;
+        ctx.fillStyle = `rgba(75,58,35,${Math.random() * 0.035})`;
+        ctx.fillRect(x, y, 1, 1);
+      }
+      ctx.fillStyle = 'rgba(29,78,137,.055)';
+      ctx.beginPath();
+      ctx.moveTo(artX, artY); ctx.lineTo(artX + artW*.34, artY);
+      ctx.lineTo(artX + artW*.14, artY + artH); ctx.lineTo(artX, artY + artH);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(233,180,76,.075)';
+      ctx.beginPath();
+      ctx.moveTo(artX + artW, artY); ctx.lineTo(artX + artW*.72, artY);
+      ctx.lineTo(artX + artW*.88, artY + artH); ctx.lineTo(artX + artW, artY + artH);
+      ctx.closePath(); ctx.fill();
+
+      // 绘制拼贴五官，保留画布中的位置、缩放、旋转、镜像与图层关系
+      const sorted = [...state.items].sort((a, b) => a.zIndex - b.zIndex);
+      for (const item of sorted) {
+        const partDef = SVG_PARTS[item.category][item.diceNum];
+        const baseWidthRatio = { face: 0.32, eye: 0.17, nose: 0.12, mouth: 0.18 }[item.category] || 0.17;
+        const [vx, vy, vw, vh] = partDef.viewBox.split(' ').map(Number);
+        const drawW = artW * baseWidthRatio;
+        const drawH = drawW * (vh / vw);
+        const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${partDef.viewBox}" width="${Math.round(drawW * exportScale)}" height="${Math.round(drawH * exportScale)}">${partDef.svg}</svg>`;
+        const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const cx = artX + (item.x / 100) * artW;
+            const cy = artY + (item.y / 100) * artH;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((item.rotate * Math.PI) / 180);
+            ctx.scale(item.scale * (item.flipX ? -1 : 1), item.scale);
+            // 轻微纸片投影，增强拼贴的立体层次
+            ctx.shadowColor = 'rgba(30,24,16,.23)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 5;
+            ctx.shadowOffsetY = 7;
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+          img.src = url;
+        });
+      }
+
+      // 将手绘涂鸦叠加在拼贴作品之上。
+      // 笔迹点的 nx/ny 是相对于原始 doodleCanvas 可视区域归一化的，
+      // 因此这里直接按原画布的归一化坐标映射到画芯，避免把 stage 与画布
+      // 的尺寸差异误当成同一坐标系；独立离屏层也确保橡皮擦不会擦掉五官。
+      if (state.strokes.length > 0) {
+        const doodleRect = doodleCanvas.getBoundingClientRect();
+        const offDoodle = document.createElement('canvas');
+        offDoodle.width = Math.max(1, Math.round(artW * exportScale));
+        offDoodle.height = Math.max(1, Math.round(artH * exportScale));
+        const offCtx = offDoodle.getContext('2d');
+        offCtx.scale(exportScale, exportScale);
+        offCtx.lineCap = 'round';
+        offCtx.lineJoin = 'round';
+
+        const scaleX = artW / doodleRect.width;
+        const scaleY = artH / doodleRect.height;
+        // 正常情况下两个比例相同；取平均值保证笔刷保持圆形。
+        const brushScale = (scaleX + scaleY) / 2;
+
+        state.strokes.forEach(stroke => {
+          if (!stroke.points || !stroke.points.length) return;
+          offCtx.save();
+          if (stroke.tool === 'eraser') {
+            offCtx.globalCompositeOperation = 'destination-out';
+            offCtx.strokeStyle = 'rgba(0,0,0,1)';
+            offCtx.fillStyle = 'rgba(0,0,0,1)';
+          } else {
+            offCtx.globalCompositeOperation = 'source-over';
+            offCtx.strokeStyle = stroke.color;
+            offCtx.fillStyle = stroke.color;
+          }
+          offCtx.lineWidth = stroke.size * brushScale;
+
+          if (stroke.points.length === 1) {
+            const point = stroke.points[0];
+            offCtx.beginPath();
+            offCtx.arc(point.nx * artW, point.ny * artH,
+                       (stroke.size * brushScale) / 2, 0, Math.PI * 2);
+            offCtx.fill();
+          } else {
+            offCtx.beginPath();
+            stroke.points.forEach((point, index) => {
+              const x = point.nx * artW;
+              const y = point.ny * artH;
+              if (index === 0) offCtx.moveTo(x, y);
+              else offCtx.lineTo(x, y);
+            });
+            offCtx.stroke();
+          }
+          offCtx.restore();
+        });
+
+        ctx.drawImage(offDoodle, artX, artY, artW, artH);
+      }
+
+      // 作品标题与馆藏信息，置于卡纸下沿
+      const f = state.slots.face.finalNum, le = state.slots.leftEye.finalNum;
+      const re = state.slots.rightEye.finalNum, n = state.slots.nose.finalNum;
+      const m = state.slots.mouth.finalNum;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4a4439';
+      ctx.font = 'bold 23px "Inter", sans-serif';
+      ctx.fillText('UNTITLED  ·  CUBIST SELF-PORTRAIT', matX + matW/2, matY + matH - 42);
+      ctx.fillStyle = '#82796a';
+      ctx.font = '17px "Inter", sans-serif';
+      ctx.fillText(`骰子档案  脸 ${f || '-'}  /  左眼 ${le || '-'}  /  右眼 ${re || '-'}  /  鼻 ${n || '-'}  /  嘴 ${m || '-'}`,
+                   matX + matW/2, matY + matH - 15);
+
+      // 画框下方的博物馆作品标签
+      ctx.fillStyle = '#514b42';
+      ctx.font = 'bold 20px "Inter", sans-serif';
+      ctx.fillText(`展陈框型：${frame.name}`, exportW / 2, 1520);
+      ctx.fillStyle = '#918879';
+      ctx.font = '16px "Inter", sans-serif';
+      ctx.fillText('A playful study of chance, fragments and portraiture', exportW / 2, 1553);
+
+      const link = document.createElement('a');
+      link.download = `重生之我是毕加索_博物馆装裱_${frame.type}_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`✅ 已生成「${frame.name}」高清装裱海报（${canvas.width} × ${canvas.height}px）并保存为 PNG！`);
+    }
+    /**
+     * ============================================================================
+     * 11. 轻提示 Toast 与页面启动初始化
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSlotsGrid();
+      renderReferenceTable();
+      resizeDoodleCanvas();
+      updateEmptyCanvasHint();
+    });
+
+    window.addEventListener('resize', resizeDoodleCanvas);
+  </script>
+</body>
+</html>
